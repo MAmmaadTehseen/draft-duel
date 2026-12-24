@@ -2,6 +2,7 @@ import { TUNING, hero } from '../core/heroes';
 import { explain, type MatchResult, type ReasonKind } from '../core/match';
 import { buildTimeline, type TimelineEvent } from '../core/timeline';
 import type { Roof, Seat, Style } from '../core/types';
+import { heroPortrait } from './portraits';
 
 type ReasonEvent = Extract<TimelineEvent, { readonly type: 'reason' }>;
 
@@ -147,7 +148,7 @@ function fighterMarkup(id: Parameters<typeof hero>[0], seat: Seat, roof: Roof): 
   const character = hero(id);
   return `<article class="match-fighter style-${character.style} match-fighter--p${seat + 1}" data-seat="${seat}" aria-label="Player ${seat + 1}, ${character.name}">
     <div class="match-fighter-head"><span class="match-seat">Player ${seat + 1}</span><strong class="match-score" data-testid="score-${seat}-${roof}"><span class="match-score-pop">${TUNING.base}</span></strong></div>
-    <div class="match-fighter-art" aria-hidden="true">${matchPortrait(character.style)}</div>
+    <div class="match-fighter-art" aria-hidden="true">${heroPortrait(character.id)}</div>
     <div class="match-fighter-name">${character.name}</div>
     <div class="match-style-label">${styleIcon(character.style)}<span>${title(character.style)} · ${styleShape(character.style)}</span></div>
     <div class="match-reason" data-seat="${seat}" aria-live="polite"></div>
@@ -173,17 +174,6 @@ function reasonLabel(event: ReasonEvent): string {
 
 function pluralize(count: number, word: string): string {
   return count === 1 ? word : `${word}s`;
-}
-
-function matchPortrait(style: Style): string {
-  return `<svg viewBox="0 0 100 76" role="img" aria-label="${title(style)} fighter">
-    <path class="match-art-shadow" d="M13 68 Q50 59 87 68" />
-    <path class="match-art-cloak" d="M26 69 Q29 43 50 42 Q71 43 74 69Z" />
-    <circle class="match-art-face" cx="50" cy="28" r="17" />
-    <path class="match-art-hair" d="M32 27 Q34 7 51 9 Q68 9 69 28 Q59 20 48 21 Q40 22 32 27Z" />
-    <circle class="match-art-eye" cx="44" cy="28" r="2" /><circle class="match-art-eye" cx="56" cy="28" r="2" />
-    <path class="match-art-collar" d="M41 45 L50 54 L59 45" />
-  </svg>`;
 }
 
 function styleIcon(style: Style): string {

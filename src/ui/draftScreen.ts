@@ -3,6 +3,7 @@ import { BADGES, BEATS, HEROES, HOME, STYLES } from '../core/heroes';
 import type { Badge, Hero, HeroId, Seat, Style } from '../core/types';
 import type { FlowState } from '../flow/flow';
 import { TURN_MS } from '../core/timing';
+import { heroPortrait } from './portraits';
 
 const BADGE_DETAILS: Readonly<Record<Badge, { readonly combo: string; readonly effect: string }>> = {
   kettle: { combo: 'Full Boil', effect: '+2 Kettle' },
@@ -121,24 +122,12 @@ function cardMarkup(hero: Hero, draft: DraftState, cursor: HeroId, target: Hero 
   const taken = status === 'banned' ? 'Banned' : status === 'p1' ? 'P1 took' : status === 'p2' ? 'P2 took' : '';
   const attributes = `data-testid="hero-${hero.id}" data-state="${status}" data-hot="${isHot}" data-cursor="${isCursor}"${isCounter ? ' data-counters="true"' : ''}`;
   return `<article class="hero-card style-${hero.style} badge-${hero.badge}${isCursor ? ' is-cursor' : ''}${isCounter ? ' is-counter' : ''}${isHot ? ' is-hot' : ''}${status !== 'free' ? ' is-taken' : ''}" ${attributes} aria-label="${hero.name}, ${title(hero.style)}, ${title(hero.badge)}">
-    <div class="hero-art" aria-hidden="true">${portrait(hero)}</div>
+    <div class="hero-art" aria-hidden="true">${heroPortrait(hero.id)}</div>
     <div class="hero-name">${hero.name}</div>
     <div class="hero-tags"><span class="style-tag">${styleIcon(hero.style)}${title(hero.style)}</span><span class="badge-tag">${badgeIcon(hero.badge)}</span>${isHot ? '<span class="hot-tag"><i aria-hidden="true">✦</i> HOT</span>' : ''}</div>
     ${taken ? `<div class="taken-ribbon">${taken}</div>` : ''}
     ${isCounter ? '<span class="counter-note">COUNTER</span>' : ''}
   </article>`;
-}
-
-function portrait(hero: Hero): string {
-  const alternate = hero.badge === 'kite' || hero.badge === 'lantern';
-  return `<svg viewBox="0 0 100 76" role="img" aria-label="${hero.name} portrait">
-    <path class="portrait-shadow" d="M13 68 Q50 59 87 68" />
-    <path class="portrait-cloak" d="M26 69 Q29 43 50 42 Q71 43 74 69Z" />
-    <circle class="portrait-face" cx="50" cy="28" r="17" />
-    <path class="portrait-hair" d="M32 27 Q34 7 51 9 Q68 9 69 28 Q59 20 48 21 Q40 22 32 27Z" />
-    ${alternate ? '<path class="portrait-mark" d="M41 32 Q50 38 59 32" />' : '<circle class="portrait-mark" cx="44" cy="28" r="2" /><circle class="portrait-mark" cx="56" cy="28" r="2" />'}
-    <path class="portrait-collar" d="M41 45 L50 54 L59 45" />
-  </svg>`;
 }
 
 function activeCombo(picks: readonly HeroId[]): Badge | null {

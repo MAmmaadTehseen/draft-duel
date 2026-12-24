@@ -24,7 +24,7 @@
   color: var(--ink);
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
 
 html,
 body {
@@ -33,6 +33,9 @@ body {
   margin: 0;
   overflow: hidden;
 }
+
+body.pointer-hidden,
+body.pointer-hidden * { cursor: none !important; }
 
 body {
   background:
@@ -71,6 +74,7 @@ body {
 
 .stage {
   position: relative;
+  isolation: isolate;
   width: min(100vw, 177.7778vh);
   height: min(100vh, 56.25vw);
   aspect-ratio: 16 / 9;
@@ -81,6 +85,41 @@ body {
     linear-gradient(145deg, #0d2932, #071b24 68%, #102e34);
   border: 1px solid rgb(223 221 175 / 20%);
   box-shadow: 0 2.2cqw 6cqw rgb(0 0 0 / 35%);
+}
+
+.stage::before,
+.stage::after {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.stage::before {
+  height: 26%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 300' preserveAspectRatio='none'%3E%3Cpath fill='%23041620' d='M0 300V228h72v-58h57v58h24v-37h102v-36h39v-28q38-58 76 0v28h42v73h43v-86h40v-52h38v52h36v86h62v-46h90v46h47v-68q42-51 84 0v68h49v-39h47v39h57v-91h54v-35h38v35h55v91h49v-54h85v54h42v-79q38-56 76 0v79h65v-45h78v45h45v-88h61v-31h35v31h53v88h48v-68h107v68h40v30z'/%3E%3Cpath fill='%23041620' d='M250 300v-48l40-30 42 30v48zm76 0v-48l40-30 42 30v48zm370 0v-45l43-34 43 34v45zm370 0v-48l42-31 42 31v48zm365 0v-43l40-31 40 31v43z'/%3E%3Cg fill='none' stroke='%23a8753c' stroke-width='5'%3E%3Cpath d='M130 300V123m410 177V103m488 197V133m448 167V110'/%3E%3Cpath d='M113 126h34m376-23h34m474 27h34m431-17h34'/%3E%3C/g%3E%3Cg fill='%23ffd68b'%3E%3Ccircle cx='130' cy='118' r='8'/%3E%3Ccircle cx='540' cy='98' r='8'/%3E%3Ccircle cx='1028' cy='128' r='8'/%3E%3Ccircle cx='1476' cy='105' r='8'/%3E%3C/g%3E%3Cg fill='%23b9864d' opacity='.52'%3E%3Cpath d='M45 194h13v20H45zm38 0h13v20H83zm170 8h13v18h-13zm42 0h13v18h-13zm148-70h13v22h-13zm31 0h13v22h-13zm56-29h13v22h-13zm18 91h14v22h-14zm177 31h13v22h-13zm56 0h13v22h-13zm90-43h14v22h-14zm47 0h14v22h-14zm201 0h13v22h-13zm58 0h13v22h-13zm111-75h13v20h-13zm30 0h13v20h-13zm176 72h13v22h-13zm41 0h13v22h-13z'/%3E%3C/g%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+  opacity: 0.78;
+}
+
+.stage::after {
+  top: 0;
+  background:
+    radial-gradient(ellipse 4.5em 5em at 8.1% 86%, rgb(255 193 92 / 34%), transparent 76%),
+    radial-gradient(ellipse 4.5em 5em at 33.8% 83%, rgb(255 193 92 / 34%), transparent 76%),
+    radial-gradient(ellipse 4.5em 5em at 64.3% 85%, rgb(255 193 92 / 34%), transparent 76%),
+    radial-gradient(ellipse 4.5em 5em at 92.3% 84%, rgb(255 193 92 / 34%), transparent 76%);
+  animation: market-lamp-glow 7s ease-in-out infinite alternate;
+  opacity: 0.42;
+}
+
+.stage > * { position: relative; z-index: 1; }
+
+@keyframes market-lamp-glow {
+  from { opacity: 0.3; }
+  to { opacity: 0.58; }
 }
 
 .screen { color: var(--ink); }
@@ -232,12 +271,14 @@ body {
 .hero-art { align-self: end; width: min(78%, 7.4em); height: min(100%, 5.2em); color: var(--style-color); }
 .hero-art svg { width: 100%; height: 100%; overflow: visible; }
 .portrait-shadow { fill: rgb(3 18 23 / 48%); }
-.portrait-cloak { fill: var(--style-color); stroke: var(--ink); stroke-width: 2; }
-.portrait-face { fill: #f3c79c; stroke: #291f25; stroke-width: 2; }
-.portrait-hair { fill: #3a292c; }
-.portrait-mark { fill: none; stroke: #3a292c; stroke-width: 2.5; stroke-linecap: round; }
-circle.portrait-mark { fill: #3a292c; stroke: none; }
-.portrait-collar { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.portrait-outline { stroke: #332b2a; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.portrait-primary { fill: var(--style-color); }
+.portrait-warm { fill: #d98a47; }
+.portrait-cream { fill: #f3c79c; }
+.portrait-ink { fill: #33262a; }
+.portrait-line { fill: none; stroke: #332b2a; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.portrait-detail { fill: #f4d57c; stroke: #9d5a28; stroke-width: 1.5; }
+.portrait-light { fill: #ffe18a; stroke: #9d5a28; stroke-width: 2; stroke-linejoin: round; }
 .hero-name { max-width: 100%; overflow: hidden; color: var(--ink); font-size: clamp(17px, 1.12cqw, 27px); font-weight: 900; line-height: 1.12; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .hero-tags { display: flex; align-items: center; justify-content: center; gap: 0.35em; min-height: 1.5em; }
 .style-tag { display: flex; align-items: center; gap: 0.12em; color: var(--style-color); font-size: clamp(13px, 0.78cqw, 19px); font-weight: 900; text-transform: uppercase; }
@@ -408,12 +449,6 @@ circle.portrait-mark { fill: #3a292c; stroke: none; }
 .match-score { color: var(--seat-color); font-size: clamp(34px, 3.2cqw, 62px); font-weight: 1000; line-height: 0.95; text-shadow: 0 0.07em 0 rgb(0 0 0 / 40%); }
 .match-fighter-art { display: grid; width: min(86%, 8.3em); min-height: 0; place-items: center; color: var(--style-color); transform-origin: center bottom; }
 .match-fighter-art svg { width: 100%; height: 100%; overflow: visible; }
-.match-art-shadow { fill: rgb(3 18 23 / 48%); }
-.match-art-cloak { fill: var(--style-color); stroke: var(--ink); stroke-width: 2; }
-.match-art-face { fill: #f3c79c; stroke: #291f25; stroke-width: 2; }
-.match-art-hair { fill: #3a292c; }
-.match-art-eye { fill: #3a292c; }
-.match-art-collar { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
 .match-roof[data-active="true"] .match-fighter.style-dash .match-fighter-art { animation: match-dash-run 250ms var(--ease-out) both; }
 .match-roof[data-active="true"] .match-fighter.style-lob .match-fighter-art { animation: match-lob-arc 260ms var(--ease-out) both; }
 .match-roof[data-active="true"] .match-fighter.style-guard .match-fighter-art { animation: match-guard-brace 200ms var(--ease-out) both; }
@@ -480,6 +515,7 @@ circle.portrait-mark { fill: #3a292c; stroke: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .stage::after { animation: none; opacity: 0.42; }
   .match-roof { transition-property: opacity, border-color, box-shadow !important; transition-duration: 180ms !important; }
   .match-roof[data-active="true"] .match-fighter.style-dash .match-fighter-art,
   .match-roof[data-active="true"] .match-fighter.style-lob .match-fighter-art,

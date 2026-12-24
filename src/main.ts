@@ -29,6 +29,8 @@ let soundMatchResult: FlowState['result'] = null;
 let soundMatchElapsed = -1;
 const SECOND_MS = 1_000;
 const LAST_TURN_SECONDS = 3;
+const POINTER_IDLE_MS = 2_000;
+let pointerIdleTimer: number | null = null;
 
 const params = new URLSearchParams(window.location.search);
 const seedParam = params.get('seed');
@@ -113,6 +115,12 @@ function handleInput(input: PlayerInput): void {
 function handleKeyDown(event: KeyboardEvent): void {
   if (!event.repeat) sounds.unlock();
 
+  if (event.code === 'KeyF') {
+    event.preventDefault();
+    if (!event.repeat) toggleFullscreen();
+    return;
+  }
+
   if (event.code === 'KeyM') {
     event.preventDefault();
     if (!event.repeat) {
@@ -136,6 +144,28 @@ function handleKeyDown(event: KeyboardEvent): void {
   event.preventDefault();
   if (event.repeat) return;
   handleInput(input);
+}
+
+function toggleFullscreen(): void {
+  if (!document.fullscreenEnabled) return;
+  const transition = document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen();
+  void transition.catch(() => undefined);
+}
+
+function showPointer(event?: PointerEvent): void {
+  if (event?.pointerType === 'touch') return;
+  document.body.classList.remove('pointer-hidden');
+  if (pointerIdleTimer !== null) window.clearTimeout(pointerIdleTimer);
+  pointerIdleTimer = window.setTimeout(() => {
+    pointerIdleTimer = null;
+    document.body.classList.add('pointer-hidden');
+  }, POINTER_IDLE_MS);
+}
+
+function preventBrowserDefault(event: Event): void {
+  event.preventDefault();
 }
 
 function frame(): void {
@@ -223,5 +253,10 @@ function createScreen(current: FlowState, entries: readonly Entry[]): HTMLElemen
 }
 
 window.addEventListener('keydown', handleKeyDown);
+window.addEventListener('pointermove', showPointer, { passive: true });
+window.addEventListener('pointerdown', showPointer, { passive: true });
+document.addEventListener('contextmenu', preventBrowserDefault);
+document.addEventListener('selectstart', preventBrowserDefault);
+showPointer();
 drawState();
 requestAnimationFrame(frame);
