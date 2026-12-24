@@ -4,6 +4,7 @@ import { createGamepadReader } from './input/gamepad';
 import { keyToInput } from './input/keyboard';
 import type { PlayerInput } from './input/types';
 import { createDraftScreen, updateDraftTimer } from './ui/draftScreen';
+import { createMatchScreen, updateMatchScreen } from './ui/matchScreen';
 import './ui/styles.css';
 
 const app = document.querySelector<HTMLElement>('#app');
@@ -52,6 +53,12 @@ function drawState(): void {
     drawnState = state;
   }
   updateDraftTimer(root, state, now());
+  updateMatchPlayback();
+}
+
+function updateMatchPlayback(): void {
+  if (state.screen !== 'match' || !state.result) return;
+  updateMatchScreen(root, state.result, now() - state.enteredAt);
 }
 
 function handleInput(input: PlayerInput): void {
@@ -83,11 +90,15 @@ function frame(): void {
   }
   changeState(advance(state, { type: 'tick' }, clock));
   updateDraftTimer(root, state, clock);
+  updateMatchPlayback();
   requestAnimationFrame(frame);
 }
 
 function createScreen(current: FlowState, entries: readonly Entry[]): HTMLElement {
   if (current.screen === 'draft' && current.draft) return createDraftScreen(current);
+  if (current.screen === 'match' && current.result) {
+    return createMatchScreen(current.result, now() - current.enteredAt);
+  }
   return createPlaceholderScreen(current.screen, current, entries);
 }
 
