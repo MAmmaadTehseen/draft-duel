@@ -15,3 +15,12 @@ tests, `npm run typecheck` and `npm run build` pass. The script adds each run to
 | 08   | Attract, ready, name and result screens   | `tests/e2e/08-loop.spec.ts`           |
 | 09   | Sound                                     | `tests/e2e/09-sound.spec.ts`          |
 | 10   | Hero art and booth polish                 | all of the above, plus a visual check |
+
+Tasks 11 to 14 were added on 25 December 2026, after the finished game was played in a browser at 1280x720 and 1920x1080.
+
+| Task | What it fixes                             | Acceptance tests                      |
+|------|-------------------------------------------|---------------------------------------|
+| 11   | Attract demo was cut off in its frame     | `tests/e2e/11-attract-demo.spec.ts`   |
+| 12   | Draft screen hard to read from a distance | `tests/e2e/12-draft-readable.spec.ts` |
+| 13   | Rule pictures explained nothing           | `tests/e2e/13-ready-pictures.spec.ts` |
+| 14   | Verdict covered the scores, no reasons kept | `tests/e2e/14-why-you-lost.spec.ts` |

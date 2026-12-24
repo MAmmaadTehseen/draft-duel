@@ -9,8 +9,8 @@ What each tool did, in order. Times are Pakistan time. Rows under "Junie runs" a
 |------|-----------|
 | Game design, balance checker, project setup | Claude Code |
 | `src/core/types.ts`, `heroes.ts` and `timing.ts` (shared types, hero and timing tables) | Claude Code |
-| Task prompts, Junie guidelines, acceptance and browser tests, runner script | Claude Code |
-| The game: rules, scoring, input, leaderboard, screen flow, all screens, sound, art | Junie (not started, see below) |
+| Task prompts (01 to 10 before the game, 11 to 14 after playing it), Junie guidelines, acceptance and browser tests, runner script | Claude Code |
+| The game: rules, scoring, input, leaderboard, screen flow, all screens, sound, art | Junie, tasks 01 to 14 below |
 
 ## Preparation, 24 December 2026
 
@@ -32,6 +32,12 @@ What each tool did, in order. Times are Pakistan time. Rows under "Junie runs" a
   With the fixes, all 81 unit tests and 14 browser tests pass on the throwaway version. Sixteen mistakes were then put into it on
   purpose, one at a time, and the unit tests caught all sixteen. The browser tests did not get this second check.
 - **Runner.** Claude Code wrote `scripts/run-task.sh` and tried it with a stand-in for Junie, not with Junie itself.
+
+## Play-through after task 10, 25 December 2026
+
+Claude Code played the finished game in headless Chrome at 1280x720 and 1920x1080: attract, draft, match, name, result, rematch. No console errors,
+and the rules worked. As a booth visitor would see it, four things were weak: the demo on the first screen was cut off, the draft screen's banner and labels were too small,
+the rule pictures explained nothing, and the verdict covered the scores. The tests had not looked for any of these. Claude Code wrote tasks 11 to 14 with tests; Junie does the changes.
 
 ## Junie runs
 
