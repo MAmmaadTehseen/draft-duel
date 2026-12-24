@@ -32,7 +32,8 @@ A two-player drafting game for an event booth. Read `docs/DESIGN.md` first: it i
 
 - Use the numbers in `src/core/heroes.ts` and `src/core/timing.ts`. Never repeat them in code.
 - Do not import anything from `tools/`. That folder holds a separate paper model used to check your work.
-- Do not edit `tests/acceptance/`, `tests/e2e/`, `docs/`, `src/core/types.ts`, `heroes.ts` or `timing.ts`.
+- Do not edit `tests/acceptance/`, `tests/e2e/`, `docs/`, `tools/`, `scripts/`, this file, `src/core/types.ts`, `heroes.ts`,
+  `timing.ts`, `package.json` or the Vite, Playwright and TypeScript config files.
   If a test looks wrong, stop and say why instead of changing it.
 - Add your own extra tests in `tests/unit/`.
 - Do one task at a time. Do not start the next one.

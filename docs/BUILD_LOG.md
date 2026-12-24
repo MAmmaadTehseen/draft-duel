@@ -7,7 +7,8 @@ What each tool did, in order. Times are Pakistan time. Rows under "Junie runs" a
 
 | Part | Made with |
 |------|-----------|
-| Game design, hero table, balance checker, project setup | Claude Code |
+| Game design, balance checker, project setup | Claude Code |
+| `src/core/types.ts`, `heroes.ts` and `timing.ts` (shared types, hero and timing tables) | Claude Code |
 | Task prompts, Junie guidelines, acceptance and browser tests, runner script | Claude Code |
 | The game: rules, scoring, input, leaderboard, screen flow, all screens, sound, art | Junie (not started, see below) |
 
