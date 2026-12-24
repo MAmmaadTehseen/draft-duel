@@ -1,4 +1,8 @@
 import { createLeaderboard, type Entry, type Leaderboard, type Store } from './core/leaderboard';
+import { currentTurn } from './core/draft';
+import { buildTimeline } from './core/timeline';
+import { TURN_MS } from './core/timing';
+import { createSoundEffects } from './audio/sfx';
 import { advance, createFlow, type FlowState } from './flow/flow';
 import { createGamepadReader } from './input/gamepad';
 import { keyToInput } from './input/keyboard';
@@ -14,6 +18,17 @@ import './ui/styles.css';
 const app = document.querySelector<HTMLElement>('#app');
 if (!app) throw new Error('Missing app root');
 const root: HTMLElement = app;
+const sounds = createSoundEffects();
+const muteIndicator = document.createElement('div');
+muteIndicator.className = 'mute-indicator';
+muteIndicator.setAttribute('role', 'status');
+muteIndicator.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h6l8-6v20l-8-6H4z"/><path d="m22 12 7 8m0-8-7 8"/></svg><span>Muted · M</span>';
+let countdownTurnEndsAt: number | null = null;
+let countdownLastSecond = 0;
+let soundMatchResult: FlowState['result'] = null;
+let soundMatchElapsed = -1;
+const SECOND_MS = 1_000;
+const LAST_TURN_SECONDS = 3;
 
 const params = new URLSearchParams(window.location.search);
 const seedParam = params.get('seed');
@@ -44,6 +59,8 @@ function createSafeLeaderboard(): Leaderboard {
 
 function changeState(next: FlowState): void {
   if (next === state) return;
+  const previous = state;
+  playTransitionSounds(previous, next);
   const savedName = state.savedName === null ? next.savedName : null;
   state = next;
   if (savedName) leaderboard.recordWin(savedName, Date.now());
@@ -53,17 +70,24 @@ function changeState(next: FlowState): void {
 function drawState(): void {
   if (drawnState !== state) {
     root.dataset.screen = state.screen;
-    root.replaceChildren(createScreen(state, leaderboard.top(8)));
+    root.replaceChildren(createScreen(state, leaderboard.top(8)), muteIndicator);
     drawnState = state;
   }
+  updateMuteIndicator();
   updateDraftTimer(root, state, now());
   updateMatchPlayback();
   updateScreen();
 }
 
 function updateMatchPlayback(): void {
-  if (state.screen !== 'match' || !state.result) return;
-  updateMatchScreen(root, state.result, now() - state.enteredAt);
+  if (state.screen !== 'match' || !state.result) {
+    soundMatchResult = null;
+    soundMatchElapsed = -1;
+    return;
+  }
+  const elapsed = now() - state.enteredAt;
+  playMatchSounds(state, elapsed);
+  updateMatchScreen(root, state.result, elapsed);
 }
 
 function updateScreen(): void {
@@ -82,10 +106,22 @@ function connectedGamepadSeats(): GamepadSeats {
 }
 
 function handleInput(input: PlayerInput): void {
+  sounds.unlock();
   changeState(advance(state, { type: 'input', input }, now()));
 }
 
 function handleKeyDown(event: KeyboardEvent): void {
+  if (!event.repeat) sounds.unlock();
+
+  if (event.code === 'KeyM') {
+    event.preventDefault();
+    if (!event.repeat) {
+      sounds.toggleMuted();
+      updateMuteIndicator();
+    }
+    return;
+  }
+
   if (event.code === 'Backspace' && event.ctrlKey && event.shiftKey) {
     event.preventDefault();
     if (event.repeat) return;
@@ -109,10 +145,69 @@ function frame(): void {
     changeState(advance(state, { type: 'input', input }, clock));
   }
   changeState(advance(state, { type: 'tick' }, clock));
+  updateTurnCountdown(state, clock);
   updateDraftTimer(root, state, clock);
   updateMatchPlayback();
   updateScreen();
   requestAnimationFrame(frame);
+}
+
+function updateMuteIndicator(): void {
+  const muted = sounds.isMuted();
+  root.dataset.muted = String(muted);
+  muteIndicator.hidden = !muted;
+}
+
+function playTransitionSounds(previous: FlowState, next: FlowState): void {
+  if (previous.screen === 'attract') return;
+
+  if (previous.screen === 'draft' && previous.draft) {
+    if (previous.cursor !== next.cursor && next.screen === 'draft') sounds.play('cursor');
+    const turn = currentTurn(previous.draft);
+    if (turn && next.draft && next.draft.step > previous.draft.step) {
+      sounds.play(turn.kind);
+    }
+  }
+
+  if (previous.screen === 'name' && next.screen === 'name' && previous.name !== next.name) {
+    const letter = next.name.at(-1) ?? 'A';
+    sounds.play('letter', 260 + (letter.charCodeAt(0) - 65) * 18);
+  }
+
+  if (previous.savedName === null && next.savedName !== null) sounds.play('nameSaved');
+}
+
+function playMatchSounds(current: FlowState, elapsed: number): void {
+  if (!current.result) return;
+  if (soundMatchResult !== current.result) {
+    soundMatchResult = current.result;
+    soundMatchElapsed = -1;
+  }
+
+  for (const event of buildTimeline(current.result)) {
+    if (event.at <= soundMatchElapsed || event.at > elapsed) continue;
+    if (event.type === 'reason') sounds.play('reason', event.scoreAfter);
+    if (event.type === 'roofEnd') sounds.play(event.winner === null ? 'roofTied' : 'roofWon');
+    if (event.type === 'verdict') sounds.play('verdict');
+  }
+  soundMatchElapsed = Math.max(soundMatchElapsed, elapsed);
+}
+
+function updateTurnCountdown(current: FlowState, clock: number): void {
+  if (current.screen !== 'draft') {
+    countdownTurnEndsAt = null;
+    return;
+  }
+  if (countdownTurnEndsAt !== current.turnEndsAt) {
+    countdownTurnEndsAt = current.turnEndsAt;
+    countdownLastSecond = Math.ceil(TURN_MS / SECOND_MS);
+  }
+
+  const secondsLeft = Math.ceil((current.turnEndsAt - clock) / SECOND_MS);
+  if (secondsLeft > 0 && secondsLeft <= LAST_TURN_SECONDS && secondsLeft < countdownLastSecond) {
+    sounds.play('turn', secondsLeft);
+    countdownLastSecond = secondsLeft;
+  }
 }
 
 function createScreen(current: FlowState, entries: readonly Entry[]): HTMLElement {

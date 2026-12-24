@@ -41,12 +41,33 @@ body {
 }
 
 #app {
+  position: relative;
   width: 100vw;
   height: 100vh;
   display: grid;
   place-items: center;
   overflow: hidden;
 }
+
+.mute-indicator {
+  position: absolute;
+  z-index: 20;
+  top: 1.5%;
+  right: 2%;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.45em 0.7em;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--night-raised);
+  color: var(--ink);
+  font-size: clamp(20px, 1.25vw, 24px);
+  font-weight: 800;
+}
+
+.mute-indicator[hidden] { display: none; }
+.mute-indicator svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
 
 .stage {
   position: relative;
