@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.venv/
+dist/
+submission/
+*.log
+
+# Local tools (Junie CLI install and its private state)
+.tools/
+
+# Junie: commit guidelines, tasks and config; never local state
+.junie/logs/
+.junie/sessions/
+.junie/secure_credentials.json
+coverage/
+test-results/
+playwright-report/
