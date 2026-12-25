@@ -16,7 +16,7 @@ tests, `npm run typecheck` and `npm run build` pass. The script adds each run to
 | 09   | Sound                                     | `tests/e2e/09-sound.spec.ts`          |
 | 10   | Hero art and booth polish                 | all of the above, plus a visual check |
 
-Tasks 11 to 15 were added on 25 December 2026, after the finished game was played in a browser at sizes from 1280x720 to 3840x2160.
+Tasks 11 to 16 were added on 25 December 2026, after the finished game was played in a browser at sizes from 1280x720 to 3840x2160.
 
 | Task | What it fixes                             | Acceptance tests                      |
 |------|-------------------------------------------|---------------------------------------|
@@ -25,3 +25,4 @@ Tasks 11 to 15 were added on 25 December 2026, after the finished game was playe
 | 13   | Rule pictures explained nothing           | `tests/e2e/13-ready-pictures.spec.ts` |
 | 14   | Verdict covered the scores, no reasons kept | `tests/e2e/14-why-you-lost.spec.ts` |
 | 15   | Text and heroes stopped growing above 1920x1080 | `tests/e2e/15-big-screens.spec.ts` |
+| 16   | Larger heroes covered names on the result screen | `tests/e2e/16-result-overlap.spec.ts` |

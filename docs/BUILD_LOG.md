@@ -9,8 +9,8 @@ What each tool did, in order. Times are Pakistan time. Rows under "Junie runs" a
 |------|-----------|
 | Game design, balance checker, project setup | Claude Code |
 | `src/core/types.ts`, `heroes.ts` and `timing.ts` (shared types, hero and timing tables) | Claude Code |
-| Task prompts (01 to 10 before the game, 11 to 15 after playing it), Junie guidelines, acceptance and browser tests, runner script | Claude Code |
-| The game: rules, scoring, input, leaderboard, screen flow, all screens, sound, art | Junie, tasks 01 to 15 below |
+| Task prompts (01 to 10 before the game, 11 to 16 after playing it), Junie guidelines, acceptance and browser tests, runner script | Claude Code |
+| The game: rules, scoring, input, leaderboard, screen flow, all screens, sound, art | Junie, tasks 01 to 16 below |
 
 ## Preparation, 24 December 2026
 
@@ -44,6 +44,9 @@ the rule pictures explained nothing, and the verdict covered the scores. The tes
 Claude Code played it again in headless Chrome. All 12 heroes were picked and banned in six drafts and each winner matched the scores on screen. Skipping, muting, reloading, walking
 away, the name rules and the scores after a restart worked. One bug: above 1920x1080 the text and heroes stopped growing, so a 4K screen showed
 them at half size. The heroes on the ready and result screens were still small. That became task 15.
+
+A third look after task 15 found that the larger heroes, which task 15 had asked for, now covered names on the result screen. The test had used heroes with short names. That
+became task 16.
 
 ## Junie runs
 
