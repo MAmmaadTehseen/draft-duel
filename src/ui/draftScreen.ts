@@ -6,10 +6,10 @@ import { TURN_MS } from '../core/timing';
 import { heroPortrait } from './portraits';
 
 const BADGE_DETAILS: Readonly<Record<Badge, { readonly combo: string; readonly effect: string }>> = {
-  kettle: { combo: 'Full Boil', effect: '+2 Kettle' },
-  kite: { combo: 'Tailwind', effect: '+1 team' },
+  kettle: { combo: 'Full Boil', effect: '+2 each' },
+  kite: { combo: 'Tailwind', effect: '+1 whole team' },
   drum: { combo: 'Drumroll', effect: '+2 last roof' },
-  lantern: { combo: 'Dazzle', effect: 'blocks counters' },
+  lantern: { combo: 'Dazzle', effect: 'No counters' },
 };
 
 const ROOF_NAMES = ['Left roof', 'Middle roof', 'Right roof'] as const;
@@ -42,12 +42,12 @@ export function createDraftScreen(state: FlowState): HTMLElement {
     <div class="draft-layout">
       <header class="draft-top">
         <div class="brand-lockup"><span class="brand-mark" aria-hidden="true">${styleIcon('dash')}</span><span>Draft Duel</span></div>
-        ${turn ? turnHeader(turn.seat, turn.kind, draft) : '<div class="turn-banner" data-testid="turn" data-seat="0" data-kind="pick"><span class="turn-player">Draft complete</span></div>'}
+        ${turn ? turnHeader(turn.seat, turn.kind, draft) : '<div class="turn-banner" data-testid="turn" data-seat="0" data-kind="pick"><div class="turn-copy"><span class="turn-player" data-testid="turn-player">DRAFT</span><strong data-testid="turn-action">COMPLETE</strong></div></div>'}
         <div class="draft-hint"><span class="hot-dot" aria-hidden="true"></span><span>HOT heroes get +1</span></div>
       </header>
-      ${teamPanel(0, draft)}
+      ${teamPanel(0, draft, turn?.seat === 0)}
       ${heroGrid(state, draft, turn?.seat ?? 0)}
-      ${teamPanel(1, draft)}
+      ${teamPanel(1, draft, turn?.seat === 1)}
     </div>`;
   return section;
 }
@@ -67,15 +67,15 @@ export function updateDraftTimer(root: HTMLElement, state: FlowState, now: numbe
 function turnHeader(seat: Seat, kind: 'ban' | 'pick', draft: DraftState): string {
   const roof = kind === 'pick' ? draft.picks[seat].length : -1;
   const label = kind === 'ban' ? 'BAN A HERO' : `PICK FOR ${ROOF_NAMES[roof]?.toUpperCase() ?? 'ROOFTOP'}`;
-  const playerName = seat === 0 ? 'PLAYER 1 · LEFT' : 'PLAYER 2 · RIGHT';
+  const playerName = seat === 0 ? 'PLAYER 1' : 'PLAYER 2';
   return `<div class="turn-banner turn-banner--p${seat + 1}" data-testid="turn" data-seat="${seat}" data-kind="${kind}">
-    <div class="turn-copy"><span class="turn-player">${playerName}</span><strong>${label}</strong></div>
+    <div class="turn-copy"><span class="turn-player" data-testid="turn-player">${playerName}</span><strong data-testid="turn-action">${label}</strong></div>
     <div class="turn-clock"><span data-testid="turn-seconds">7</span><span class="seconds-label">SEC</span></div>
     <div class="timer-track" aria-label="Turn time remaining"><span data-testid="turn-timer"></span></div>
   </div>`;
 }
 
-function teamPanel(seat: Seat, draft: DraftState): string {
+function teamPanel(seat: Seat, draft: DraftState, active: boolean): string {
   const picks = draft.picks[seat];
   const ban = draft.bans[seat];
   const combo = activeCombo(picks);
@@ -89,7 +89,7 @@ function teamPanel(seat: Seat, draft: DraftState): string {
     </li>`;
   }).join('');
 
-  return `<aside class="team-panel team-panel--p${seat + 1}" aria-label="${seatLabel} team">
+  return `<aside class="team-panel team-panel--p${seat + 1}" data-testid="team-${seat}" data-active="${active}" aria-label="${seatLabel} team">
     <h2>${seatLabel}<span>${seat === 0 ? 'LEFT' : 'RIGHT'}</span></h2>
     <div class="team-ban"><span>Ban</span><strong>${ban ? findHero(ban).name : 'None yet'}</strong></div>
     <ol class="team-slots">${slots}</ol>
@@ -100,29 +100,30 @@ function teamPanel(seat: Seat, draft: DraftState): string {
 function heroGrid(state: FlowState, draft: DraftState, seat: Seat): string {
   const targetId = counterTarget(draft, seat);
   const target = targetId ? findHero(targetId) : null;
-  const badgeHeadings = BADGES.map((badge) => `<div class="badge-header badge-header--${badge}">${badgeIcon(badge)}<span>${title(badge)}</span><small>${BADGE_DETAILS[badge].combo}</small></div>`).join('');
+  const badgeHeadings = BADGES.map((badge) => `<div class="badge-header badge-header--${badge}" data-testid="combo-${badge}">${badgeIcon(badge)}<span>${title(badge)}</span><small>${BADGE_DETAILS[badge].effect}</small></div>`).join('');
   const rows = STYLES.map((style) => {
     const cards = HEROES
       .filter((hero) => hero.style === style)
-      .map((hero) => cardMarkup(hero, draft, state.cursor, target))
+      .map((hero) => cardMarkup(hero, draft, state.cursor, target, seat))
       .join('');
     return `<div class="style-header style-header--${style}">${styleIcon(style)}<span>${title(style)}</span><small>beats ${title(BEATS[style])}</small></div>${cards}`;
   }).join('');
   return `<section class="hero-table" aria-label="Hero draft grid">
-    <div class="grid-corner"><span>STYLE</span><span>×</span><span>BADGE</span></div>
+    <div class="grid-corner"><span>2 of a</span><span>badge =</span><span>combo</span></div>
     ${badgeHeadings}${rows}
   </section>`;
 }
 
-function cardMarkup(hero: Hero, draft: DraftState, cursor: HeroId, target: Hero | null): string {
+function cardMarkup(hero: Hero, draft: DraftState, cursor: HeroId, target: Hero | null, cursorSeat: Seat): string {
   const status = heroDraftState(draft, hero.id);
   const isHot = draft.hot.includes(hero.id);
   const isCursor = cursor === hero.id;
   const isCounter = status === 'free' && counters(hero, target);
   const taken = status === 'banned' ? 'Banned' : status === 'p1' ? 'P1 took' : status === 'p2' ? 'P2 took' : '';
   const attributes = `data-testid="hero-${hero.id}" data-state="${status}" data-hot="${isHot}" data-cursor="${isCursor}"${isCounter ? ' data-counters="true"' : ''}`;
-  return `<article class="hero-card style-${hero.style} badge-${hero.badge}${isCursor ? ' is-cursor' : ''}${isCounter ? ' is-counter' : ''}${isHot ? ' is-hot' : ''}${status !== 'free' ? ' is-taken' : ''}" ${attributes} aria-label="${hero.name}, ${title(hero.style)}, ${title(hero.badge)}">
+  return `<article class="hero-card style-${hero.style} badge-${hero.badge}${isCursor ? ` is-cursor is-cursor--p${cursorSeat + 1}` : ''}${isCounter ? ' is-counter' : ''}${isHot ? ' is-hot' : ''}${status !== 'free' ? ' is-taken' : ''}" ${attributes} aria-label="${hero.name}, ${title(hero.style)}, ${title(hero.badge)}">
     <div class="hero-art" aria-hidden="true">${heroPortrait(hero.id)}</div>
+    ${isCursor ? `<span class="cursor-tag" data-testid="cursor-tag">P${cursorSeat + 1}</span>` : ''}
     <div class="hero-name">${hero.name}</div>
     <div class="hero-tags"><span class="style-tag">${styleIcon(hero.style)}${title(hero.style)}</span><span class="badge-tag">${badgeIcon(hero.badge)}</span>${isHot ? '<span class="hot-tag"><i aria-hidden="true">✦</i> HOT</span>' : ''}</div>
     ${taken ? `<div class="taken-ribbon">${taken}</div>` : ''}
