@@ -32,7 +32,7 @@ mkdir -p .tools/runs
 run_checks() { # task number
   local n=$1 i units=() specs=()
   for i in 01 02 03 04 05; do [[ $i > $n ]] || units+=("tests/acceptance/$i"); done
-  for i in 06 07 08 09 11 12 13 14; do [[ $i > $n ]] || specs+=("tests/e2e/$i"); done
+  for i in 06 07 08 09 11 12 13 14 15; do [[ $i > $n ]] || specs+=("tests/e2e/$i"); done
   npx vitest run "${units[@]}" tests/unit && npm run -s typecheck && npm run -s build || return 1
   [ ${#specs[@]} -eq 0 ] || npx playwright test "${specs[@]}"
 }

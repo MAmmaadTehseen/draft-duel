@@ -86,7 +86,7 @@ describe('agreement with the separate paper model', () => {
       expect({ m, scores: scores(game), winners: game.roofs.map((x) => x.winner), winner: game.winner })
         .toEqual({ m, scores: paper.scores, winners: paper.roofWinners, winner: paper.winner });
     }
-  });
+  }, 60_000); // the default 5 seconds are too short on a busy computer
 
   it('every score is the base plus its reasons', () => {
     const rng = testRng(7);

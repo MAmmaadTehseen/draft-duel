@@ -4,8 +4,8 @@ A two-player mini game for an event booth. Two visitors share one screen and one
 minute they ban and pick from twelve made-up night-market heroes. Then the heroes fight on three rooftops for 30 seconds
 without any help, and both players can see why the draft won or lost.
 
-> **Status, 24 December 2026:** the design, balance table, task prompts and tests are ready. The game itself is not built
-> yet: `npm run dev` shows a placeholder. Junie, the JetBrains coding agent, builds it task by task.
+> **Status, 25 December 2026:** the game is finished and playable. Junie, the JetBrains coding agent, built it in fourteen tasks. The design, task
+> prompts and tests were prepared with Claude Code. No real booth visitors have tried it yet.
 
 ## The one thing to learn
 
@@ -31,7 +31,9 @@ npm run balance    # plays thousands of computer drafts and checks the balance l
 npm run build      # static files in dist/, made to work without internet
 ```
 
-The tests in `tests/acceptance` and `tests/e2e` were written before the game, so they fail until Junie has done the task they belong to.
+The tests in `tests/acceptance` and `tests/e2e` were written before the code they test, and Junie was not allowed to change them.
+
+At the booth: F for full screen, M to mute, Ctrl+Shift+Backspace to clear the scores.
 
 ## Working with Junie
 

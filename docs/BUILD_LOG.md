@@ -9,8 +9,8 @@ What each tool did, in order. Times are Pakistan time. Rows under "Junie runs" a
 |------|-----------|
 | Game design, balance checker, project setup | Claude Code |
 | `src/core/types.ts`, `heroes.ts` and `timing.ts` (shared types, hero and timing tables) | Claude Code |
-| Task prompts (01 to 10 before the game, 11 to 14 after playing it), Junie guidelines, acceptance and browser tests, runner script | Claude Code |
-| The game: rules, scoring, input, leaderboard, screen flow, all screens, sound, art | Junie, tasks 01 to 14 below |
+| Task prompts (01 to 10 before the game, 11 to 15 after playing it), Junie guidelines, acceptance and browser tests, runner script | Claude Code |
+| The game: rules, scoring, input, leaderboard, screen flow, all screens, sound, art | Junie, tasks 01 to 15 below |
 
 ## Preparation, 24 December 2026
 
@@ -39,6 +39,12 @@ Claude Code played the finished game in headless Chrome at 1280x720 and 1920x108
 and the rules worked. As a booth visitor would see it, four things were weak: the demo on the first screen was cut off, the draft screen's banner and labels were too small,
 the rule pictures explained nothing, and the verdict covered the scores. The tests had not looked for any of these. Claude Code wrote tasks 11 to 14 with tests; Junie does the changes.
 
+## Second play-through, after task 14
+
+Claude Code played it again in headless Chrome. All 12 heroes were picked and banned in six drafts and each winner matched the scores on screen. Skipping, muting, reloading, walking
+away, the name rules and the scores after a restart worked. One bug: above 1920x1080 the text and heroes stopped growing, so a 4K screen showed
+them at half size. The heroes on the ready and result screens were still small. That became task 15.
+
 ## Junie runs
 
 "Checks" are the task's own tests, those of all earlier tasks, the type check and the build.
@@ -48,6 +54,9 @@ tasks were started again.
 
 \* The laptop restarted while Junie was taking a last look at its finished task 12. Its changes were kept as they were, checked with
 `scripts/run-task.sh --check 12` and committed. Nobody edited them.
+
+The first check of task 14 failed because of the test, not the game: the 5,000-match comparison took longer than its 5 seconds while the laptop was
+very busy. Junie's second run looked into it, changed nothing, and the same code passed. The test now has more time.
 
 | When | Task | How | Attempt | Result | Changes |
 |------|------|-----|---------|--------|---------|
