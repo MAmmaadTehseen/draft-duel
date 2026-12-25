@@ -119,8 +119,8 @@ function rooftopRuleCard(): string {
       <span class="ready-roof-hero ready-roof-hero--p2 style-${right.style}">${heroPortrait(right.id)}</span>
     </div>`;
   }).join('');
-  return `<article class="ready-rule ready-rule--rooftops" data-testid="rule-2" aria-label="Win two of three rooftops">
-    <h2>Win two of three rooftops</h2>
+  return `<article class="ready-rule ready-rule--rooftops" data-testid="rule-2" aria-label="Win the most rooftops">
+    <h2>Win the most rooftops</h2>
     <div class="ready-team-labels"><span>Player 1</span><span>Player 2</span></div>
     <div class="ready-roof-list">${rows}</div>
   </article>`;
