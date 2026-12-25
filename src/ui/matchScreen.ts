@@ -9,7 +9,7 @@ type ReasonEvent = Extract<TimelineEvent, { readonly type: 'reason' }>;
 interface RoofFrame {
   readonly roof: Roof;
   readonly scores: readonly [number, number];
-  readonly reasons: readonly [ReasonEvent | null, ReasonEvent | null];
+  readonly reasons: readonly [readonly ReasonEvent[], readonly ReasonEvent[]];
   readonly ended: boolean;
   readonly winner: Seat | null;
 }
@@ -23,7 +23,7 @@ interface MatchFrame {
 interface MutableRoofFrame {
   roof: Roof;
   scores: [number, number];
-  reasons: [ReasonEvent | null, ReasonEvent | null];
+  reasons: [ReasonEvent[], ReasonEvent[]];
   ended: boolean;
   winner: Seat | null;
 }
@@ -36,7 +36,7 @@ const REASON_NAMES: Readonly<Record<ReasonKind, string>> = {
   kite: 'Tailwind',
   drum: 'Drumroll',
   home: 'Home',
-  blocked: 'Dazzled: counter blocked',
+  blocked: 'Counter blocked',
 };
 
 export function getMatchFrame(result: MatchResult, elapsedMs: number): MatchFrame {
@@ -44,7 +44,7 @@ export function getMatchFrame(result: MatchResult, elapsedMs: number): MatchFram
   const roofs: MutableRoofFrame[] = result.roofs.map(({ roof }) => ({
     roof,
     scores: [TUNING.base, TUNING.base],
-    reasons: [null, null],
+    reasons: [[], []],
     ended: false,
     winner: null,
   }));
@@ -56,7 +56,7 @@ export function getMatchFrame(result: MatchResult, elapsedMs: number): MatchFram
     if (event.type === 'roofStart') activeRoof = event.roof;
     if (event.type === 'reason') {
       roofs[event.roof]!.scores[event.seat] = event.scoreAfter;
-      roofs[event.roof]!.reasons[event.seat] = event;
+      roofs[event.roof]!.reasons[event.seat].push(event);
     }
     if (event.type === 'roofEnd') {
       roofs[event.roof]!.ended = true;
@@ -112,18 +112,21 @@ export function updateMatchScreen(root: HTMLElement, result: MatchResult, elapse
         score.replaceChildren(number);
       }
 
-      const reason = roofElement.querySelector<HTMLElement>(`.match-reason[data-seat="${seat}"]`);
-      const event = roof.reasons[seat];
-      const eventAt = event ? String(event.at) : '';
-      if (reason && reason.dataset['eventAt'] !== eventAt) {
-        reason.dataset['eventAt'] = eventAt;
-        reason.replaceChildren();
-        if (event) {
-          const label = document.createElement('span');
-          label.className = 'match-reason-pop';
-          label.textContent = reasonLabel(event);
-          reason.append(label);
+      const reasons = roofElement.querySelector<HTMLElement>(`[data-testid="reasons-${seat}-${roof.roof}"]`);
+      const events = roof.reasons[seat];
+      if (reasons) {
+        let renderedCount = Number(reasons.dataset['reasonCount'] ?? 0);
+        if (!Number.isInteger(renderedCount) || renderedCount > events.length) {
+          reasons.querySelectorAll('.match-reason-pop:not(.match-base-chip)').forEach((chip) => chip.remove());
+          renderedCount = 0;
         }
+        for (const event of events.slice(renderedCount)) {
+          const chip = document.createElement('span');
+          chip.className = 'match-reason-pop';
+          chip.textContent = reasonLabel(event);
+          reasons.append(chip);
+        }
+        reasons.dataset['reasonCount'] = String(events.length);
       }
     }
 
@@ -131,16 +134,20 @@ export function updateMatchScreen(root: HTMLElement, result: MatchResult, elapse
   }
 
   if (frame.verdict !== null && !screen.querySelector('[data-testid="verdict"]')) {
+    const layout = screen.querySelector<HTMLElement>('.match-layout');
+    const header = screen.querySelector<HTMLElement>('.match-top');
     const verdict = document.createElement('section');
     verdict.className = 'match-verdict';
     verdict.dataset['winner'] = String(frame.verdict);
     verdict.dataset['testid'] = 'verdict';
     verdict.setAttribute('aria-label', 'Match verdict');
-    verdict.innerHTML = `<p class="match-verdict-kicker">The rooftops decide</p>
-      <h2>Player ${frame.verdict + 1} wins</h2>
+    verdict.innerHTML = `<h2>Player ${frame.verdict + 1} wins</h2>
       <p class="match-roof-count">Player 1: ${result.roofsWon[0]} ${pluralize(result.roofsWon[0], 'rooftop')} · Player 2: ${result.roofsWon[1]} ${pluralize(result.roofsWon[1], 'rooftop')}</p>
       <p class="match-explanation" data-testid="explain">${explain(result)}</p>`;
-    screen.querySelector('.match-layout')?.append(verdict);
+    layout?.setAttribute('data-verdict', 'true');
+    header?.replaceChildren(verdict);
+    const hint = screen.querySelector<HTMLElement>('.match-hint');
+    if (hint) hint.hidden = true;
   }
 }
 
@@ -151,7 +158,7 @@ function fighterMarkup(id: Parameters<typeof hero>[0], seat: Seat, roof: Roof): 
     <div class="match-fighter-art" aria-hidden="true">${heroPortrait(character.id)}</div>
     <div class="match-fighter-name">${character.name}</div>
     <div class="match-style-label">${styleIcon(character.style)}<span>${title(character.style)} · ${styleShape(character.style)}</span></div>
-    <div class="match-reason" data-seat="${seat}" aria-live="polite"></div>
+    <div class="match-reason match-reasons" data-seat="${seat}" data-reason-count="0" data-testid="reasons-${seat}-${roof}" aria-live="polite"><span class="match-reason-pop match-base-chip">Base ${TUNING.base}</span></div>
   </article>`;
 }
 

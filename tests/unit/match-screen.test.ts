@@ -37,11 +37,13 @@ describe('match screen timeline frame', () => {
 
     const beforeReason = getMatchFrame(result, firstReason!.at - 1);
     expect(beforeReason.roofs[0]!.scores[0]).toBe(TUNING.base);
-    expect(beforeReason.roofs[0]!.reasons[0]).toBeNull();
+    expect(beforeReason.roofs[0]!.reasons[0]).toEqual([]);
 
     const afterReason = getMatchFrame(result, firstReason!.at);
     expect(afterReason.roofs[0]!.scores[0]).toBe(TUNING.base + TUNING.hotBonus);
-    expect(afterReason.roofs[0]!.reasons[0]?.reason).toEqual({ kind: 'hot', points: TUNING.hotBonus });
+    expect(afterReason.roofs[0]!.reasons[0]?.map(({ reason }) => reason)).toEqual([
+      { kind: 'hot', points: TUNING.hotBonus },
+    ]);
 
     const afterRoofEnd = getMatchFrame(result, roofEnd!.at);
     expect(afterRoofEnd.roofs[0]).toMatchObject({
@@ -49,6 +51,13 @@ describe('match screen timeline frame', () => {
       winner: result.roofs[0]!.winner,
       scores: [TUNING.base + TUNING.hotBonus + TUNING.kettleBonus, TUNING.base],
     });
+    expect(afterRoofEnd.roofs[0]!.reasons[0]!.map(({ reason }) => reason)).toEqual(
+      result.roofs[0]!.fighters[0].reasons,
+    );
+    expect(TUNING.base + afterRoofEnd.roofs[0]!.reasons[0]!.reduce(
+      (total, { reason }) => total + reason.points,
+      0,
+    )).toBe(result.roofs[0]!.fighters[0].score);
     expect(afterRoofEnd.roofs[1]!.ended).toBe(false);
 
     const afterVerdict = getMatchFrame(result, verdict!.at);

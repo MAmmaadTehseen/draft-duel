@@ -2,7 +2,8 @@ import type { Entry } from '../core/leaderboard';
 import { hero } from '../core/heroes';
 import { explain } from '../core/match';
 import type { FlowState } from '../flow/flow';
-import type { HeroId, Seat } from '../core/types';
+import type { HeroId, Roof, Seat } from '../core/types';
+import { heroPortrait } from './portraits';
 
 const ROOF_NAMES = ['Left roof', 'Middle roof', 'Right roof'] as const;
 
@@ -19,7 +20,12 @@ export function createResultScreen(state: FlowState, entries: readonly Entry[]):
         <p class="result-explanation" data-testid="explain">${explain(result)}</p>
       </header>
       <div class="result-body">
-        <section class="result-teams" aria-label="Both teams">${teamMarkup(result.roofs.map(({ fighters }) => fighters[0].hero), 0)}${teamMarkup(result.roofs.map(({ fighters }) => fighters[1].hero), 1)}</section>
+        <section class="result-roofs" aria-label="Rooftop scores">${result.roofs.map(({ roof, fighters, winner }) => `
+          <article class="result-roof" data-testid="result-roof-${roof}" data-winner="${winner === null ? 'tie' : winner}" aria-label="${ROOF_NAMES[roof]}: ${winner === null ? 'tied' : `Player ${winner + 1} wins`}">
+            ${rooftopPlayerMarkup(fighters[0].hero, fighters[0].score, 0, roof, winner)}
+            <div class="result-roof-center"><strong>${ROOF_NAMES[roof]}</strong><span>${winner === null ? 'Tied rooftop' : `Player ${winner + 1} wins`}</span></div>
+            ${rooftopPlayerMarkup(fighters[1].hero, fighters[1].score, 1, roof, winner)}
+          </article>`).join('')}</section>
         <section class="result-board" aria-label="Tonight's top 8"><h2>Tonight's top 8</h2>
           ${entries.length > 0 ? `<ol>${entries.slice(0, 8).map((entry, index) => boardRow(entry, index, state.savedName === entry.name)).join('')}</ol>` : '<p class="result-board-empty">No wins on the board yet.</p>'}
         </section>
@@ -29,9 +35,14 @@ export function createResultScreen(state: FlowState, entries: readonly Entry[]):
   return section;
 }
 
-function teamMarkup(ids: readonly HeroId[], seat: Seat): string {
-  const label = seat === 0 ? 'Player 1 · Left' : 'Player 2 · Right';
-  return `<article class="result-team result-team--p${seat + 1}"><h2>${label}</h2><ol>${ids.map((id, roof) => `<li><span>${ROOF_NAMES[roof]}</span><strong>${hero(id).name}</strong></li>`).join('')}</ol></article>`;
+function rooftopPlayerMarkup(id: HeroId, score: number, seat: Seat, roof: Roof, winner: Seat | null): string {
+  const character = hero(id);
+  const winnerMark = winner === seat ? '<span class="result-roof-winner">Rooftop winner</span>' : '';
+  const portrait = `<span class="result-roof-portrait style-${character.style}">${heroPortrait(id)}</span>`;
+  const copy = `<span class="result-roof-copy"><span class="result-roof-seat">Player ${seat + 1}</span><strong>${character.name}</strong>${winnerMark}</span>`;
+  const points = `<b class="result-roof-score" data-testid="result-score-${seat}-${roof}">${score}</b>`;
+  const player = seat === 0 ? `${portrait}${copy}${points}` : `${points}${copy}${portrait}`;
+  return `<div class="result-roof-player result-roof-player--p${seat + 1}${winner === seat ? ' is-winner' : ''}" data-seat="${seat}">${player}</div>`;
 }
 
 function boardRow(entry: Entry, rank: number, isNew: boolean): string {
