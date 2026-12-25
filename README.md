@@ -1,5 +1,7 @@
 # Draft Duel
 
+**Play it:** https://mammaadtehseen.github.io/draft-duel/
+
 A two-player mini game for an event booth. Two visitors share one screen and one keyboard, or two gamepads. In under a
 minute they ban and pick from twelve made-up night-market heroes. Then the heroes fight on three rooftops for 30 seconds
 without any help, and both players can see why the draft won or lost.
