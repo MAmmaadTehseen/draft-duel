@@ -4,7 +4,7 @@ A two-player mini game for an event booth. Two visitors share one screen and one
 minute they ban and pick from twelve made-up night-market heroes. Then the heroes fight on three rooftops for 30 seconds
 without any help, and both players can see why the draft won or lost.
 
-> **Status, 25 December 2026:** the game is finished and playable. Junie, the JetBrains coding agent, built it in fourteen tasks. The design, task
+> **Status, 25 December 2026:** the game is finished and playable. Junie, the JetBrains coding agent, built it in fifteen tasks. The design, task
 > prompts and tests were prepared with Claude Code. No real booth visitors have tried it yet.
 
 ## The one thing to learn
