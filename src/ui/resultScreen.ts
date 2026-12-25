@@ -37,9 +37,9 @@ export function createResultScreen(state: FlowState, entries: readonly Entry[]):
 
 function rooftopPlayerMarkup(id: HeroId, score: number, seat: Seat, roof: Roof, winner: Seat | null): string {
   const character = hero(id);
-  const winnerMark = winner === seat ? '<span class="result-roof-winner">Rooftop winner</span>' : '';
+  const winnerMark = winner === seat ? `<span class="result-roof-winner" data-testid="result-won-${roof}">✓ WON</span>` : '';
   const portrait = `<span class="result-roof-portrait style-${character.style}">${heroPortrait(id)}</span>`;
-  const copy = `<span class="result-roof-copy"><span class="result-roof-seat">Player ${seat + 1}</span><strong>${character.name}</strong>${winnerMark}</span>`;
+  const copy = `<span class="result-roof-copy"><span class="result-roof-seat">Player ${seat + 1}</span><strong data-testid="result-name-${seat}-${roof}">${character.name}</strong>${winnerMark}</span>`;
   const points = `<b class="result-roof-score" data-testid="result-score-${seat}-${roof}">${score}</b>`;
   const player = seat === 0 ? `${portrait}${copy}${points}` : `${points}${copy}${portrait}`;
   return `<div class="result-roof-player result-roof-player--p${seat + 1}${winner === seat ? ' is-winner' : ''}" data-seat="${seat}">${player}</div>`;

@@ -426,19 +426,19 @@ body {
 .result-rooftop-count { margin: 0; color: var(--ink); font-size: max(2.25cqh, 1.5cqw); font-weight: 900; }
 .result-rooftop-count span { color: var(--muted); }
 .result-explanation { max-width: 94%; margin: 0.2em auto 0; color: var(--muted); font-size: max(2.25cqh, 1.35cqw); font-weight: 700; line-height: 1.2; }
-.result-body { display: grid; min-height: 0; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.82fr); gap: 2%; }
+.result-body { display: grid; min-height: 0; grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.65fr); gap: 1.6%; }
 .result-roofs { display: grid; min-width: 0; min-height: 0; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 0.55em; }
-.result-roof { display: grid; min-width: 0; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(11em, 0.6fr) minmax(0, 1fr); align-items: stretch; gap: 0.5%; padding: 0.45em 0.55em; border: 1px solid rgb(192 208 200 / 28%); border-radius: 0.8em; background: rgb(3 23 31 / 62%); }
-.result-roof-player { display: grid; min-width: 0; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.35em; padding: 0.3em 0.4em; border-left: 0.3em solid var(--p1); border-radius: 0.4em; background: rgb(16 46 55 / 72%); }
+.result-roof { display: grid; min-width: 0; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(8.5em, 0.55fr) minmax(0, 1fr); align-items: stretch; gap: 0.6%; padding: 0.45em 0.55em; border: 1px solid rgb(192 208 200 / 28%); border-radius: 0.8em; background: rgb(3 23 31 / 62%); }
+.result-roof-player { display: grid; min-width: 0; grid-template-columns: auto minmax(0, 1fr) max-content; align-items: center; gap: 0.35em; padding: 0.3em 0.4em; border-left: 0.3em solid var(--p1); border-radius: 0.4em; background: rgb(16 46 55 / 72%); }
 .result-roof-player--p2 { border-right: 0.3em solid var(--p2); border-left: 0; text-align: right; }
 .result-roof-player.is-winner { background: linear-gradient(110deg, rgb(242 165 65 / 14%), rgb(16 46 55 / 72%)); }
 .result-roof-player--p2.is-winner { background: linear-gradient(250deg, rgb(103 209 191 / 14%), rgb(16 46 55 / 72%)); }
 .result-roof-portrait { display: block; width: 10.1cqh; height: 12.1cqh; flex: 0 0 auto; }
 .result-roof-portrait svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.result-roof-copy { display: grid; min-width: 0; justify-items: start; gap: 0.12em; }
+.result-roof-copy { display: grid; min-width: max-content; justify-items: start; gap: 0.12em; }
 .result-roof-player--p2 .result-roof-copy { justify-items: end; }
 .result-roof-seat,.result-roof-winner { color: var(--muted); font-size: 2.4cqh; font-weight: 900; line-height: 1.05; white-space: nowrap; }
-.result-roof-copy strong { max-width: 100%; overflow: hidden; color: var(--ink); font-size: 2.4cqh; line-height: 1.05; text-overflow: ellipsis; white-space: nowrap; }
+.result-roof-copy strong { color: var(--ink); font-size: 2.4cqh; line-height: 1.2; white-space: nowrap; }
 .result-roof-winner { padding: 0.1em 0.28em; border: 1px solid var(--lamp); border-radius: 0.3em; background: #342d20; color: #ffe2a5; }
 .result-roof-player--p2 .result-roof-winner { border-color: var(--p2); background: #103c3b; color: #a4f3e5; }
 .result-roof-score { min-width: 1.4em; color: var(--p1); font-size: 5.1cqh; font-weight: 1000; text-align: center; }
