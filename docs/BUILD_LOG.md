@@ -43,6 +43,12 @@ the rule pictures explained nothing, and the verdict covered the scores. The tes
 
 "Checks" are the task's own tests, those of all earlier tasks, the type check and the build.
 
+Not in the table: a first run of task 03 at 03:13 and of task 04 at 03:23 ended without Junie doing anything (their logs hold no steps). Both
+tasks were started again.
+
+\* The laptop restarted while Junie was taking a last look at its finished task 12. Its changes were kept as they were, checked with
+`scripts/run-task.sh --check 12` and committed. Nobody edited them.
+
 | When | Task | How | Attempt | Result | Changes |
 |------|------|-----|---------|--------|---------|
 | 2026-12-25 03:10 | 01 | Junie (junie-lite) | 1 | checks passed | 3 files changed, 131 insertions(+) |
@@ -56,4 +62,4 @@ the rule pictures explained nothing, and the verdict covered the scores. The tes
 | 2026-12-25 04:05 | 09 | Junie (junie-lite) | 1 | checks passed | 4 files changed, 401 insertions(+), 3 deletions(-) |
 | 2026-12-25 04:22 | 10 | Junie (junie-lite) | 1 | checks passed | 6 files changed, 208 insertions(+), 38 deletions(-) |
 | 2026-12-25 04:42 | 11 | Junie (junie-lite) | 1 | checks passed | 1 file changed, 3 insertions(+), 3 deletions(-) |
-| 2026-12-25 11:14 | 12 | checks only | 1 | checks passed | 2 files changed, 56 insertions(+), 49 deletions(-) |
+| 2026-12-25 11:14 | 12 | Junie (junie-lite), then checks only* | 1 | checks passed | 2 files changed, 56 insertions(+), 49 deletions(-) |
